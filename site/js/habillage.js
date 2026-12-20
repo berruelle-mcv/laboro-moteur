@@ -156,7 +156,22 @@
     else console.info('[HABILLAGE] ✅ postures (' + pstLignes.length + '/' + D.profils.length + ' profil(s)) :\n- ' + pstLignes.join('\n- '));
     window.HABILLAGE_VERIF = { postes: { trouves: lignes, manques: manques }, messages: { profils: msgLignes, sansPeriodes: sansPeriodes }, postures: { trouvees: pstLignes, problemes: pstProblemes } };
   }
-  function lancer(){ try { verifier(); } catch(e){ console.warn('[HABILLAGE] vérification interrompue :', e); } }
+  // 20/12/2026 (moteur 2026-12-20b) : listes de la page limitées au diplôme de la plateforme.
+  //   - filtres de palier (#f-pal « Mes missions », #g-pal « Générer une mission ») : seulement DIPLOME.paliers ;
+  //   - options de « Générer une mission » (#g-opt) : seulement DIPLOME.options_missions.
+  //   Ex. LABORO 2nde (paliers 1 à 3, sans option) ne propose plus « P4 » ni « option A / B ».
+  function adapterListes(){
+    var D = lireDiplome();
+    if(!D) return;
+    function garder(id, valeurs){
+      var sel = document.getElementById(id);
+      if(!sel || !Array.isArray(valeurs) || !valeurs.length) return;
+      var v = valeurs.map(String);
+      Array.prototype.slice.call(sel.options).forEach(function(o){ if(o.value !== '' && v.indexOf(String(o.value)) < 0) o.remove(); });
+    }
+    garder('f-pal', D.paliers); garder('g-pal', D.paliers); garder('g-opt', D.options_missions);
+  }
+  function lancer(){ try { adapterListes(); } catch(e){ console.warn('[HABILLAGE] listes non adaptées :', e); } try { verifier(); } catch(e){ console.warn('[HABILLAGE] vérification interrompue :', e); } }
   if(document.readyState === 'complete') setTimeout(lancer, 0);
   else window.addEventListener('load', function(){ setTimeout(lancer, 0); });
 })();
