@@ -460,14 +460,37 @@ function renderArchives(){
   if(!archives.length){ el.innerHTML = ''; return; }
   el.innerHTML = '<div class="card" style="margin-bottom:12px">'
     + '<div onclick="ARCHIVES_OUVERTES=!ARCHIVES_OUVERTES;renderArchives()" style="cursor:pointer;font-size:12px;font-weight:800;color:var(--gm)">' + (ARCHIVES_OUVERTES ? '▼' : '▶') + ' 📦 Élèves archivés (' + archives.length + ')</div>'
-    + (ARCHIVES_OUVERTES ? '<div style="font-size:11px;color:var(--gm);margin:6px 0 8px">Ils n\'apparaissent plus nulle part (listes, classement, tableau de bord). Leurs données sont conservées tant qu\'ils ne sont pas supprimés définitivement.</div>'
+    + (ARCHIVES_OUVERTES ? '<div style="font-size:11px;color:var(--gm);margin:6px 0 8px">Ils n\'apparaissent plus nulle part (listes, classement, tableau de bord). Leurs données sont effacées automatiquement 3 mois après l\'archivage ; d\'ici là, on peut les réintégrer.</div>'
       + archives.map(function(e){
           const nom = ((e.nom||'').toUpperCase() + ' ' + (e.prenom||'')).trim();
           return '<div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid #EDF2F7;font-size:12px">'
-            + '<div style="flex:1"><strong>' + nom + '</strong> <span style="color:var(--gm)">' + (e.email||'') + ' · ' + (e.classe_libelle||'') + '</span></div>'
+            + '<div style="flex:1"><strong>' + nom + '</strong> <span style="color:var(--gm)">' + (e.email||'') + ' · ' + (e.classe_libelle||'') + '</span>' + dateEffacementArchive(e) + '</div>'
+            + '<button onclick="reintegrerArchive(\'' + e.id + '\')" style="padding:4px 10px;background:none;border:.5px solid var(--gm);border-radius:6px;cursor:pointer;font-size:11px;color:var(--gm);font-weight:700">↩ Réintégrer</button>'
             + '<button onclick="supprimerArchiveDefinitivement(\'' + e.id + '\')" style="padding:4px 10px;background:none;border:.5px solid var(--rg);border-radius:6px;cursor:pointer;font-size:11px;color:var(--rg);font-weight:700">🗑 Supprimer définitivement</button></div>';
         }).join('') : '')
     + '</div>';
+}
+// 21/12/2026 (RGPD) : date d'effacement automatique (archivage + 90 jours, voir server.js).
+function dateEffacementArchive(e){
+  if(!e.archive_le) return '';
+  const d = new Date(String(e.archive_le).replace(' ', 'T') + 'Z');
+  if(isNaN(d)) return '';
+  d.setDate(d.getDate() + 90);
+  return ' <span style="color:var(--gm);font-style:italic">· effacé le ' + d.toLocaleDateString('fr-FR') + '</span>';
+}
+async function reintegrerArchive(id){
+  const e = ELEVES_SERVEUR.find(function(x){ return String(x.id) === String(id); });
+  if(!e) return;
+  const nom = ((e.prenom||'') + ' ' + (e.nom||'')).trim() || e.email;
+  if(!confirm('Réintégrer « ' + nom + ' » ?\n\nL\'élève réapparaîtra dans sa classe avec toutes ses données, et ne sera plus effacé automatiquement.')) return;
+  const token = localStorage.getItem('laboro_token');
+  if(!token){ alert('Session expirée — reconnecte-toi en tant qu\'enseignant.'); return; }
+  const r = await fetchJSON(LABORO_API + '/api/eleves/' + encodeURIComponent(id) + '/reintegrer', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token } });
+  if(!r.ok){ alert(r.erreur); return; }
+  if(!r.data.ok){ alert('Échec : ' + (r.data.erreur || 'erreur inconnue')); return; }
+  e.statut = 'actif'; e.archive_le = null;
+  alert('↩ ' + nom + ' a été réintégré(e).');
+  renderClasse();
 }
 async function supprimerArchiveDefinitivement(id){
   const e = ELEVES_SERVEUR.find(function(x){ return String(x.id) === String(id); });
