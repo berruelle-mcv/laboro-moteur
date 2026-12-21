@@ -1,0 +1,2 @@
+xlsx.full.min.js — SheetJS Community Edition 0.18.5, licence Apache-2.0 (https://sheetjs.com).
+Hébergé avec le site depuis le 21/12/2026 (RGPD : plus aucun chargement depuis un site tiers).

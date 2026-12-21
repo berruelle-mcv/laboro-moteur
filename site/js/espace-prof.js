@@ -581,7 +581,7 @@
   window.epPronoteExcel = async function(){
     try{
       if(typeof XLSX === 'undefined'){
-        await new Promise(function(ok, ko){ const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
+        await new Promise(function(ok, ko){ const s = document.createElement('script'); s.src = 'js/lib/xlsx.full.min.js'; /* hébergée avec le site (RGPD, 21/12/2026) */ s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
       }
       const lib = window.classeProf(), cid = classeProfId();
       const missions = missionsPronote(lib).slice().reverse();

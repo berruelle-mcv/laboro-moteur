@@ -9,7 +9,8 @@
 //   met leur version ?v= dans index.html à la version du moteur (fichier VERSION), puis vérifie
 //   que le site est identique au moteur (empreintes). Ne touche à rien d'autre (data/, style.css, img/…).
 //   Un fichier js/ du site absent du moteur bloque la propagation (à retirer ou à ajouter au moteur).
-//   Un fichier nouveau du moteur doit avoir sa balise <script> dans index.html : sinon, refus.
+//   Un fichier nouveau du moteur (js/*.js, *.css) doit avoir sa balise dans index.html : sinon, refus.
+//   Les fichiers de js/lib/ (bibliothèques chargées à la demande) n'en ont pas besoin.
 // ================================================
 "use strict";
 const fs = require("fs");
@@ -31,7 +32,8 @@ console.log("  dans le site mais pas dans le moteur : " + (c.enTrop.join(", ") |
 if (c.enTrop.length) { console.error("❌ des fichiers js/ du site ne sont pas dans le moteur : propagation refusée (les ajouter au moteur, ou les retirer du site)."); process.exit(2); }
 let html = fs.readFileSync(path.join(site, "index.html"), "utf8");
 const versions = versionsIndex(html);
-const sansBalise = c.absents.filter((f) => /\.(js|css)$/.test(f) && !versions[f]);
+// js/lib/ : bibliothèques chargées à la demande par le moteur (pas de balise dans index.html)
+const sansBalise = c.absents.filter((f) => /^(js\/[^/]+\.js|[^/]+\.css)$/.test(f) && !versions[f]);
 if (sansBalise.length) { console.error("❌ nouveaux fichiers sans balise dans index.html : " + sansBalise.join(", ") + " — ajouter d'abord leur <script>/<link> à index.html."); process.exit(2); }
 if (c.conforme) { console.log("✅ déjà identique au moteur " + version + " : rien à faire."); process.exit(0); }
 const aCopier = c.differents.concat(c.absents);

@@ -49,7 +49,7 @@ function renderCatalogue(catFiltre){
 // ═══ CARD PRODUIT ═══
 function renderProdCard(p){
   const c = CAT_CFG[p.cat]||{col:'var(--th-principal)', light:'var(--th-fond)'};
-  const img = PROD_IMAGES[p.id] || (typeof carPlaceholder === 'function' ? carPlaceholder(p.segment) : 'https://via.placeholder.com/400x400/F8FAFC/94A3B8?text=LABORO');
+  const img = PROD_IMAGES[p.id] || (typeof carPlaceholder === 'function' ? carPlaceholder(p.segment) : 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill="#F8FAFC"/><text x="200" y="210" font-family="sans-serif" font-size="28" fill="#94A3B8" text-anchor="middle">LABORO</text></svg>'));
 
   const stockBadge = p.stock===0
     ? '<span style="display:inline-block;font-size:9px;font-weight:700;color:#6B7280;background:#F3F4F6;padding:3px 8px;border-radius:6px;margin-top:6px">Sur commande</span>'
