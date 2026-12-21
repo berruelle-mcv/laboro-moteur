@@ -261,40 +261,10 @@ function selectionnerEleve(eleveId){
   if(chcl) chcl.style.display = 'none';
   const chgrp = document.getElementById('chgrp-panel');
   if(chgrp) chgrp.style.display = 'none';
-  const obs = document.getElementById('obs-panel');
-  if(obs) obs.style.display = 'none';
   afficherClasse();
 }
 
-// ================================================
-//   Observations de l'enseignant sur un élève (champ libre, visible
-//   des seuls enseignants) — panneau sous « Actions sur un élève »
-// ================================================
-function ouvrirObservations(){
-  if(!verifierEleveSelectionne()) return;
-  const panel = document.getElementById('obs-panel');
-  const zone = document.getElementById('obs-texte');
-  const msg = document.getElementById('obs-msg');
-  if(!panel || !zone) return;
-  zone.value = SELECTED_ELEVE.observations || '';
-  if(msg) msg.textContent = '';
-  panel.style.display = panel.style.display === 'none' ? 'flex' : 'none';
-}
-async function enregistrerObservations(){
-  if(!verifierEleveSelectionne()) return;
-  const zone = document.getElementById('obs-texte');
-  const msg = document.getElementById('obs-msg');
-  const token = localStorage.getItem('laboro_token');
-  if(!token){ alert('Session expirée — reconnecte-toi en tant qu\'enseignant.'); return; }
-  const r = await fetchJSON(LABORO_API + '/api/eleves/observations', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-    body: JSON.stringify({ eleve_id: SELECTED_ELEVE.id, observations: zone.value })
-  });
-  if(!r.ok || !r.data.ok){ if(msg){ msg.textContent = r.erreur || 'Échec de l\'enregistrement.'; msg.style.color = 'var(--rg)'; } return; }
-  SELECTED_ELEVE.observations = zone.value;
-  if(msg){ msg.textContent = '✓ Observations enregistrées.'; msg.style.color = 'var(--vt)'; }
-}
+// 21/12/2026 (RGPD) : « Observations » de l'enseignant sur un élève retirées (champ libre inutilisé).
 
 function verifierEleveSelectionne(){
   if(!SELECTED_ELEVE){

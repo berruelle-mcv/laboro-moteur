@@ -28,6 +28,7 @@ du moteur n'a pas encore sa balise dans `index.html` (l'ordre de chargement est 
 L'outil de création de plateforme (`laboro-serveur/outils/creer-site.js --moteur <ce dépôt>`) copie le moteur depuis ce dépôt.
 
 ## Historique
+- 2026-12-21b : RGPD — « Observations » de l'enseignant sur un élève retirées (classe-serveur.js).
 - 2026-12-21a : RGPD — plus aucun chargement depuis un site tiers : bibliothèque Excel (SheetJS 0.18.5, Apache-2.0) hébergée dans `site/js/lib/`, image de remplacement du catalogue dessinée en SVG.
 - 2026-12-20b : listes de palier et d’option de la page limitées au diplôme (habillage.js).
 - 2026-12-20a : version initiale = moteur identique de `mcv-91` (`8cd5bbe`) et `laboro-auto` (`2bdaaeb`), 44 fichiers.
